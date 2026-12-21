@@ -1,0 +1,6 @@
+:HL["/novaskill-dashboard/_next/static/chunks/1823x7gc1isse.css","style"]
+:HL["/novaskill-dashboard/_next/static/media/276a8f4fe816cb6b-s.p.2v2sz4qlut9s1.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/novaskill-dashboard/_next/static/media/82450a180bcad83c-s.p.0p-wng2nn8o-p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/novaskill-dashboard/_next/static/chunks/3k2srr_07r0n5.css","style"]
+1:[["children",{"s":"__PAGE__","h":160}]]
+0:{"b":"QQsc9ZYpPifVuUTUvsNBb","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
