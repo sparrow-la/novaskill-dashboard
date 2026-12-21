@@ -1,0 +1,24 @@
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  min-width: 0;
+}
+
+.highlight {
+  border-color: var(--accent);
+  background: linear-gradient(160deg, rgba(42, 209, 163, 0.14), var(--panel));
+}
+
+.title {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 420px) {
+  .card {
+    padding: 16px;
+  }
+}

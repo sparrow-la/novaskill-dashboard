@@ -1,0 +1,9 @@
+.note {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+.note b {
+  color: var(--text);
+}

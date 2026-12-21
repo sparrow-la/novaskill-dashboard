@@ -1,0 +1,48 @@
+.big {
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1;
+  margin-top: 6px;
+}
+
+.formula {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--muted);
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 14px;
+}
+
+.person {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.9;
+}
+
+.reserve {
+  background: var(--orange);
+}
+
+.note {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 14px;
+}
+
+.actions {
+  margin-top: 24px;
+}
+
+@media (max-width: 420px) {
+  .big {
+    font-size: 42px;
+  }
+}

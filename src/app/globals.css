@@ -1,0 +1,77 @@
+:root {
+  --bg: #0e1726;
+  --panel: #16223a;
+  --panel-2: #1c2b47;
+  --line: #263a5e;
+  --text: #e8eef9;
+  --muted: #8fa3c4;
+  --accent: #2ad1a3;
+  --accent-ink: #06221a;
+  --orange: #ff9b42;
+  --orange-ink: #2b1300;
+  --red: #ff5d6c;
+  --blue: #5aa8ff;
+  --radius: 16px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 72px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.text-accent {
+  color: var(--accent);
+}
+
+.text-red {
+  color: var(--red);
+}
+
+.text-orange {
+  color: var(--orange);
+}
+
+@media (max-width: 420px) {
+  .wrap {
+    padding: 0 14px;
+  }
+}

@@ -1,0 +1,42 @@
+.seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 4px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.btn {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 14px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.btn:not(.on):hover {
+  color: var(--text);
+}
+
+.on {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.orange .on {
+  background: var(--orange);
+  color: var(--orange-ink);
+}
+
+@media (max-width: 420px) {
+  .btn {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+}

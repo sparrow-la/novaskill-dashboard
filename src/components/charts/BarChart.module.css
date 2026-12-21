@@ -1,0 +1,64 @@
+.chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  height: 200px;
+  padding-top: 24px;
+}
+
+.bar {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+.value {
+  font-weight: 800;
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+.col {
+  display: block;
+  width: 100%;
+  max-width: 70px;
+  border-radius: 10px 10px 4px 4px;
+  background: var(--panel-2);
+  transition: height 0.5s var(--ease), background 0.3s;
+}
+
+.label {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+.on .col {
+  background: var(--accent);
+}
+
+.orange .on .col {
+  background: var(--orange);
+}
+
+.on .label {
+  color: var(--text);
+}
+
+.bar:not(.on):hover .col {
+  background: var(--line);
+}
+
+@media (max-width: 420px) {
+  .chart {
+    gap: 10px;
+  }
+}
