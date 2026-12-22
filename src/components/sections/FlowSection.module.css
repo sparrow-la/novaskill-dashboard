@@ -1,3 +1,9 @@
+.lead {
+  display: block;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
 .note {
   color: var(--muted);
   font-size: 13px;

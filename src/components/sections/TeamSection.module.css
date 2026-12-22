@@ -1,0 +1,26 @@
+.factHead {
+  margin-bottom: 12px;
+}
+
+.icon {
+  display: block;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.factValue {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.factLabel {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 6px;
+}

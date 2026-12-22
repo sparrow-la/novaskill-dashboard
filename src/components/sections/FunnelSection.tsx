@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { FUNNEL, type FunnelKind, type Period } from "@/data/novaskill";
-import { cx, fmtAuto } from "@/lib/format";
+import { FUNNEL, PERIODS, type FunnelKind, type Period } from "@/data/novaskill";
+import { cx, fmt, fmtAuto } from "@/lib/format";
 import { Card } from "../ui/Card";
 import { Section } from "../ui/Section";
 import { Segmented } from "../ui/Segmented";
@@ -10,19 +10,49 @@ import styles from "./FunnelSection.module.css";
 
 const KINDS: FunnelKind[] = ["warm", "hot"];
 
+function funnelLead(kind: FunnelKind, period: Period) {
+  const funnel = FUNNEL[kind];
+  const last = funnel.steps[funnel.steps.length - 1];
+  const month = period.label.toLowerCase();
+  return `Слева — сколько ${funnel.base} в день за ${month} доходит до этапа. Справа — конверсия к предыдущему шагу. Итоговая конверсия ${last.value}% показана в плашке ниже.`;
+}
+
 export function FunnelSection({ period }: { period: Period }) {
   const [kind, setKind] = useState<FunnelKind>("warm");
   const funnel = FUNNEL[kind];
   const perDay = kind === "warm" ? period.warm : period.hot;
-  const month = period.label.toLowerCase();
-  const paid = funnel.steps[funnel.steps.length - 1].value;
+
+  const steps = funnel.steps.map((s, i) => ({
+    ...s,
+    absolute: (perDay * s.value) / 100,
+    stepConversion: i === 0 ? null : (s.value / funnel.steps[i - 1].value) * 100,
+  }));
+  const first = steps[0];
+  const last = steps[steps.length - 1];
 
   return (
     <Section
       id="funnel"
-      eyebrow="03 · Воронка"
-      title="Горячая заявка оплачивается в 6 раз чаще тёплого контакта"
-      lead={`Из 100 ${funnel.base} до полной оплаты доходят ${paid}. Справа — сколько это в день за ${month}.`}
+      eyebrow="05 · Воронка"
+      title="Воронка тёплых контактов и горячих заявок"
+      lead={
+        <span className={styles.leadStack}>
+          {PERIODS.flatMap((p) =>
+            KINDS.map((k) => {
+              const live = k === kind && p.id === period.id;
+              return (
+                <span
+                  key={`${p.id}-${k}`}
+                  className={live ? undefined : styles.leadGhost}
+                  aria-hidden={live ? undefined : true}
+                >
+                  {funnelLead(k, p)}
+                </span>
+              );
+            }),
+          )}
+        </span>
+      }
       actions={
         <Segmented
           ariaLabel="Тип воронки"
@@ -35,20 +65,36 @@ export function FunnelSection({ period }: { period: Period }) {
     >
       <Card>
         <div className={cx(styles.funnel, kind === "hot" && styles.hot)}>
-          {funnel.steps.map((s) => (
+          <div className={styles.legend} aria-hidden>
+            <span>Человек в день</span>
+            <span>CR шага</span>
+          </div>
+          {steps.map((s) => (
             <div key={s.name} className={styles.step}>
               <div className={styles.name}>{s.name}</div>
               <div className={styles.track}>
-                <i className={styles.fill} style={{ width: `${Math.max(s.value, 9)}%` }}>
-                  {s.value} из 100
+                <i className={styles.fill} style={{ width: `${Math.max(s.value, 12)}%` }}>
+                  <span className="num">{fmtAuto(s.absolute)}</span>
                 </i>
               </div>
-              <div className={`${styles.abs} num`}>
-                {fmtAuto((perDay * s.value) / 100)}
-                <small>в день · {month}</small>
+              <div className={`${styles.conv} num`}>
+                {fmt(s.stepConversion ?? 100)}%
               </div>
             </div>
           ))}
+        </div>
+        <div className={cx(styles.total, kind === "hot" && styles.hot)}>
+          <div>
+            <div className={styles.totalLabel}>Итоговая конверсия</div>
+            <div className={styles.totalPath}>
+              {first.name} → {last.name.toLowerCase()}
+            </div>
+          </div>
+          <div className={`${styles.totalAbs} num`}>
+            {fmtAuto(first.absolute)} → {fmtAuto(last.absolute)}
+            <small>человек в день</small>
+          </div>
+          <div className={`${styles.totalConv} num`}>{last.value}%</div>
         </div>
       </Card>
     </Section>

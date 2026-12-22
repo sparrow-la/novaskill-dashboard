@@ -24,6 +24,12 @@
   margin-top: 4px;
 }
 
+.slot {
+  display: inline-block;
+  min-width: 4.5ch;
+  font-variant-numeric: tabular-nums;
+}
+
 .note {
   color: var(--muted);
   font-size: 13px;
@@ -69,20 +75,18 @@
   font-size: 11px;
 }
 
-.presets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 16px;
-}
-
 /* status */
 .status {
   display: inline-block;
+  min-width: min(18em, 100%);
+  max-width: 100%;
   padding: 6px 14px;
   border-radius: 99px;
   font-weight: 800;
   font-size: 14px;
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .deficit {
@@ -112,7 +116,7 @@
 .gaugeFill {
   height: 100%;
   border-radius: 99px;
-  transition: width 0.6s var(--ease), background 0.3s;
+  transition: background 0.2s;
 }
 
 .gaugeMark {
@@ -145,6 +149,20 @@
   right: 0;
 }
 
+.managersHead {
+  margin-top: 22px;
+}
+
+.weeklyTotal {
+  margin-bottom: 18px;
+}
+
+.weeklySlot {
+  display: inline-block;
+  min-width: 6ch;
+  font-variant-numeric: tabular-nums;
+}
+
 .stats {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -155,4 +173,13 @@
 .statValue {
   font-size: 26px;
   font-weight: 800;
+  line-height: 1.15;
+  min-height: 1.15em;
+}
+
+@media (max-width: 1100px) {
+  .status {
+    min-width: 0;
+    white-space: normal;
+  }
 }

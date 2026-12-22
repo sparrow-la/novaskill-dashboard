@@ -5,7 +5,7 @@ import "./globals.css";
 const manrope = Manrope({ subsets: ["latin", "cyrillic"], weight: ["400", "500", "600", "700", "800"] });
 
 export const metadata: Metadata = {
-  title: "NovaSkill · Собственный отдел продаж: решение",
+  title: "NovaSkill · Исследование нагрузки менеджеров продаж",
   description: "Интерактивный отчёт: стоит ли NovaSkill переходить от аутсорсинга продаж к собственной команде.",
 };
 

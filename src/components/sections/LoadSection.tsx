@@ -1,23 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CONTRACTOR, LAUNCH, STAFFING, type Period } from "@/data/novaskill";
 import { BALANCE_FROM, calcLoad, type LoadStatus } from "@/lib/calc";
 import { cx, fmt } from "@/lib/format";
-import { Button } from "../ui/Button";
 import { Card } from "../ui/Card";
 import { Grid } from "../ui/Grid";
 import { Section } from "../ui/Section";
-import { Segmented } from "../ui/Segmented";
 import styles from "./LoadSection.module.css";
 
-type DayType = "regular" | "launch" | "peak";
-
-const DAY_TYPES: { value: DayType; label: string }[] = [
-  { value: "regular", label: "Обычный день" },
-  { value: "launch", label: `Запуск · ${LAUNCH.avgContacts}` },
-  { value: "peak", label: `Пик · ${LAUNCH.peakContacts}` },
-];
+const LAUNCH_MULT = LAUNCH.avgContacts / STAFFING.baseContacts;
+const PEAK_MULT = LAUNCH.peakContacts / STAFFING.baseContacts;
+const REGULAR_DAYS = STAFFING.workDaysPerWeek - LAUNCH.durationDays;
 
 const STATUS: Record<LoadStatus, { label: string; color: string }> = {
   deficit: { label: "Дефицит", color: "var(--red)" },
@@ -25,86 +19,111 @@ const STATUS: Record<LoadStatus, { label: string; color: string }> = {
   reserve: { label: "Резерв", color: "var(--blue)" },
 };
 
-const PRESETS = [
-  { n: 7, label: "7 · рекомендуемо" },
-  { n: 9, label: "9 · как у подрядчика" },
-  { n: 5, label: "5 · экономия" },
-];
+const MANAGERS_MIN = 1;
+const DAY_MIN = 1;
+const DAY_MAX = LAUNCH.peakContacts;
 
-const MIN = 3;
-const MAX = 30;
+function weekFromBase(base: number) {
+  const launch = Math.round(base * LAUNCH_MULT);
+  const peak = Math.round(base * PEAK_MULT);
+  const peakAdj = Math.max(peak - launch, 0);
+  const weekly = REGULAR_DAYS * base + LAUNCH.durationDays * launch + peakAdj;
+  const avgDaily = weekly / STAFFING.workDaysPerWeek;
+  return { launch, peak, peakAdj, weekly, avgDaily };
+}
+
+const MANAGERS_MAX = Math.max(30, calcLoad(weekFromBase(DAY_MAX).avgDaily, 1).minPerShift);
 
 export function LoadSection({ period }: { period: Period }) {
-  const [managers, setManagers] = useState(7);
-  const [dayType, setDayType] = useState<DayType>("regular");
+  const [regularDay, setRegularDay] = useState(period.warm);
+  const week = weekFromBase(regularDay);
+  const [managers, setManagers] = useState(() => calcLoad(weekFromBase(period.warm).avgDaily, 1).minPerShift);
 
-  const contacts =
-    dayType === "launch" ? LAUNCH.avgContacts : dayType === "peak" ? LAUNCH.peakContacts : period.warm;
-  const load = calcLoad(contacts, managers);
+  useEffect(() => {
+    setRegularDay(period.warm);
+  }, [period.id, period.warm]);
+
+  const load = calcLoad(week.avgDaily, managers);
+  const regularLoad = calcLoad(regularDay, CONTRACTOR.perShift);
+  const managersValue = Math.min(Math.max(managers, MANAGERS_MIN), MANAGERS_MAX);
   const status = STATUS[load.status];
-
-  const scenario =
-    dayType === "regular"
-      ? period.label.toLowerCase()
-      : dayType === "launch"
-        ? "средний день запуска"
-        : "пиковый день запуска";
-
-  let verdict: string;
-  if (load.status === "deficit") verdict = `Не хватает ${fmt(load.gapHours)} ч в день — ответы будут уходить на следующий день.`;
-  else if (load.status === "balance") verdict = "Команда загружена ровно, запас небольшой.";
-  else verdict = `Свободно ${fmt(-load.gapHours)} ч в день — переплата за простой.`;
 
   return (
     <Section
       id="load"
-      eyebrow="04 · Сценарий загрузки"
+      eyebrow="06 · Загрузка команды"
       title="Сколько менеджеров нужно в смене?"
-      lead={`Передвиньте ползунок. Расчёт: ${STAFFING.hoursPerDay} полезных часов в день на поток августа (${STAFFING.baseContacts} контактов), один менеджер даёт ${STAFFING.usefulHoursPerShift} полезных часов за смену.`}
+      lead={`Сценарий недели — допущение модели: 5 обычных дней и 2 дня запуска с пиком. Ползунок задаёт базу обычного дня, запуск и пик растут множителями августа ${LAUNCH.avgContacts} / ${STAFFING.baseContacts} и ${LAUNCH.peakContacts} / ${STAFFING.baseContacts}.`}
     >
       <Grid cols={2} wideFirst>
         <Card>
           <div className={styles.controlsHead}>
             <div>
-              <div className={styles.label}>Менеджеров в смене</div>
-              <div className={`${styles.bigValue} num`}>{managers}</div>
+              <div className={styles.label}>База обычного дня, контактов</div>
+              <div className={`${styles.bigValue} ${styles.slot} num`}>{regularDay}</div>
             </div>
-            <Segmented ariaLabel="Тип дня" options={DAY_TYPES} value={dayType} onChange={setDayType} />
           </div>
 
           <input
             className={styles.slider}
             type="range"
-            min={MIN}
-            max={MAX}
+            min={DAY_MIN}
+            max={DAY_MAX}
             step={1}
-            value={managers}
-            onChange={(e) => setManagers(Number(e.target.value))}
-            aria-label="Менеджеров в смене"
-            style={{ "--progress": `${((managers - MIN) / (MAX - MIN)) * 100}%` } as React.CSSProperties}
+            value={regularDay}
+            onChange={(e) => setRegularDay(Number(e.target.value))}
+            aria-label="База обычного дня, контактов"
+            style={{ "--progress": `${((regularDay - DAY_MIN) / (DAY_MAX - DAY_MIN)) * 100}%` } as React.CSSProperties}
           />
           <div className={styles.scale}>
-            <span>{MIN}</span>
-            <span>{MAX}</span>
+            <span>{DAY_MIN}</span>
+            <span>{DAY_MAX}</span>
           </div>
-          <p className={styles.note}>У подрядчика сейчас в среднем {fmt(CONTRACTOR.perShift, 1)} человека в смене.</p>
 
-          <div className={styles.presets}>
-            {PRESETS.map((p) => (
-              <Button key={p.n} variant="ghost" size="sm" onClick={() => setManagers(p.n)}>
-                {p.label}
-              </Button>
-            ))}
+          <div className={`${styles.controlsHead} ${styles.managersHead}`}>
+            <div>
+              <div className={styles.label}>Менеджеров в смене</div>
+              <div className={`${styles.bigValue} ${styles.slot} num`}>{managersValue}</div>
+            </div>
+          </div>
+
+          <input
+            className={styles.slider}
+            type="range"
+            min={MANAGERS_MIN}
+            max={MANAGERS_MAX}
+            step={1}
+            value={managersValue}
+            onChange={(e) => setManagers(Number(e.target.value))}
+            aria-label="Менеджеров в смене"
+            style={
+              {
+                "--progress": `${((managersValue - MANAGERS_MIN) / (MANAGERS_MAX - MANAGERS_MIN)) * 100}%`,
+              } as React.CSSProperties
+            }
+          />
+          <div className={styles.scale}>
+            <span>{MANAGERS_MIN}</span>
+            <span>{MANAGERS_MAX}</span>
           </div>
         </Card>
 
         <Card>
+          <div className={styles.weeklyTotal}>
+            <div className={styles.label}>Контактов в неделю</div>
+            <div className={`${styles.bigValue} ${styles.weeklySlot} num`}>{fmt(week.weekly)}</div>
+          </div>
+
           <div className={styles.statusHead}>
-            <div className={styles.label}>Загрузка одного менеджера</div>
+            <div className={styles.label}>Загрузка в средний день недели с запусками</div>
             <span className={cx(styles.status, styles[load.status])}>
-              {status.label} · {fmt(load.utilization * 100)}%
+              {status.label} · {fmt(load.utilization * 100)}% (уровень нагрузки)
             </span>
           </div>
+          <p className={styles.note}>
+            Это недельный сценарий с запусками. Обычный день при средней смене подрядчика{" "}
+            {fmt(CONTRACTOR.perShift, 1)} даёт {fmt(regularLoad.utilization * 100)}% — другая величина, без запусков.
+          </p>
 
           <div className={styles.gauge}>
             <div
@@ -121,21 +140,14 @@ export function LoadSection({ period }: { period: Period }) {
 
           <div className={styles.stats}>
             <div>
-              <div className={`${styles.statValue} num`}>{fmt(load.hoursPerManager, 1)} ч</div>
+              <div className={`${styles.statValue} ${styles.slot} num`}>{fmt(load.hoursPerManager, 1)} ч</div>
               <div className={styles.note}>полезной работы из {STAFFING.usefulHoursPerShift} ч</div>
             </div>
             <div>
-              <div className={`${styles.statValue} num`}>{fmt(load.contactsPerManager)}</div>
-              <div className={styles.note}>контактов на человека в день</div>
+              <div className={`${styles.statValue} ${styles.slot} num`}>{fmt(load.contactsPerManager)}</div>
+              <div className={styles.note}>контактов на человека в средний день недели</div>
             </div>
           </div>
-
-          <p className={styles.note}>
-            Сценарий: {scenario}, {contacts} контактов → {fmt(load.hours)} ч работы, нужно минимум {load.minPerShift} в
-            смене. {verdict}
-            {dayType !== "regular" &&
-              ` Пик длится около ${LAUNCH.durationDays} дней — его выгоднее отдать подрядчику, чем держать людей в штате.`}
-          </p>
         </Card>
       </Grid>
     </Section>

@@ -9,11 +9,23 @@ type Props<T extends string> = {
   onChange: (value: T) => void;
   ariaLabel: string;
   tone?: "accent" | "orange";
+  stretch?: boolean;
 };
 
-export function Segmented<T extends string>({ options, value, onChange, ariaLabel, tone = "accent" }: Props<T>) {
+export function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+  ariaLabel,
+  tone = "accent",
+  stretch = false,
+}: Props<T>) {
   return (
-    <div className={cx(styles.seg, tone === "orange" && styles.orange)} role="radiogroup" aria-label={ariaLabel}>
+    <div
+      className={cx(styles.seg, tone === "orange" && styles.orange, stretch && styles.stretch)}
+      role="radiogroup"
+      aria-label={ariaLabel}
+    >
       {options.map((o) => (
         <button
           key={o.value}

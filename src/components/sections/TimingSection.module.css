@@ -1,0 +1,25 @@
+.note {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+.note b {
+  color: var(--text);
+}
+
+.facts {
+  display: grid;
+  gap: 20px;
+}
+
+.factValue {
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.factLabel {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 4px;
+}

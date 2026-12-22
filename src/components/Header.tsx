@@ -1,13 +1,16 @@
 import { PERIODS, type PeriodId } from "@/data/novaskill";
+import { Button } from "./ui/Button";
 import { Segmented } from "./ui/Segmented";
 import styles from "./Header.module.css";
 
 const NAV = [
   { href: "#flow", label: "Поток" },
+  { href: "#timing", label: "Время" },
+  { href: "#team", label: "Команда" },
   { href: "#speed", label: "Скорость" },
   { href: "#funnel", label: "Воронка" },
   { href: "#load", label: "Нагрузка" },
-  { href: "#staff", label: "Штат" },
+  { href: "#staff", label: "Вывод" },
 ];
 
 type Props = {
@@ -29,12 +32,18 @@ export function Header({ period, onPeriodChange }: Props) {
             </a>
           ))}
         </nav>
-        <Segmented
-          ariaLabel="Период"
-          options={PERIODS.map((p) => ({ value: p.id, label: p.label }))}
-          value={period}
-          onChange={onPeriodChange}
-        />
+        <div className={styles.actions}>
+          <Button size="sm" href="#staff">
+            Показать рекомендацию
+          </Button>
+          <Segmented
+            ariaLabel="Период"
+            options={PERIODS.map((p) => ({ value: p.id, label: p.label }))}
+            value={period}
+            onChange={onPeriodChange}
+            stretch
+          />
+        </div>
       </div>
     </header>
   );

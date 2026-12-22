@@ -1,4 +1,4 @@
-/** Исходные данные задания (июнь–август 2026, CRM + телефония + платформа курса). */
+/** Исходные данные: июнь–август 2026, CRM + телефония + платформа курса. */
 
 export type PeriodId = "jun" | "jul" | "aug";
 
@@ -9,12 +9,14 @@ export type Period = {
   warm: number;
   /** Горячие заявки в день */
   hot: number;
+  /** Дней в месяце, 2026 */
+  days: number;
 };
 
 export const PERIODS: Period[] = [
-  { id: "jun", label: "Июнь", warm: 92, hot: 9 },
-  { id: "jul", label: "Июль", warm: 127, hot: 14 },
-  { id: "aug", label: "Август", warm: 176, hot: 18 },
+  { id: "jun", label: "Июнь", warm: 92, hot: 9, days: 30 },
+  { id: "jul", label: "Июль", warm: 127, hot: 14, days: 31 },
+  { id: "aug", label: "Август", warm: 176, hot: 18, days: 31 },
 ];
 
 export const LAUNCH = {

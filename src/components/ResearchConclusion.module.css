@@ -1,0 +1,115 @@
+.assumptions {
+  margin-bottom: 16px;
+}
+
+.assumeList {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.assumeList b {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.assumeNote {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.big {
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1;
+  margin-top: 6px;
+}
+
+.valueRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.up {
+  width: 0;
+  height: 0;
+  margin-bottom: 8px;
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+  border-bottom: 16px solid var(--accent);
+}
+
+.caption {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.meta {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.calc {
+  margin: 14px 0 0;
+  display: grid;
+  gap: 8px;
+}
+
+.calc > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.calc dt {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.calc dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.calc small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.reserveRow dd {
+  color: var(--accent);
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+@media (max-width: 420px) {
+  .big {
+    font-size: 42px;
+  }
+
+  .calc > div {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .calc dd {
+    text-align: left;
+  }
+}

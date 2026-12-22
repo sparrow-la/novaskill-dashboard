@@ -1,4 +1,4 @@
-import { STAFFING } from "@/data/novaskill";
+import { PERIODS, STAFFING } from "@/data/novaskill";
 
 /** Округление вверх без артефактов плавающей точки (9.0000001 → 9). */
 const ceil = (x: number) => Math.ceil(x - 1e-9);
@@ -7,6 +7,42 @@ const hoursPerContact = STAFFING.hoursPerDay / STAFFING.baseContacts;
 
 export function requiredHours(contacts: number): number {
   return contacts * hoursPerContact;
+}
+
+/** Прогноз сентября: средний темп тёплых за июнь–август, горячие по августовской пропорции. */
+export function septemberForecast() {
+  const june = PERIODS[0];
+  const july = PERIODS[1];
+  const august = PERIODS[2];
+  const warmPace = (july.warm / june.warm + august.warm / july.warm) / 2;
+  const warm = Math.round(august.warm * warmPace);
+  const warmPerHot = august.warm / august.hot;
+  const hot = Math.round(warm / warmPerHot);
+  return {
+    warmPace,
+    warmPacePct: Math.round((warmPace - 1) * 100),
+    warm,
+    hot,
+    warmPerHot,
+  };
+}
+
+export type ManagerCapacity = {
+  minutesPerContact: number;
+  warmPerShift: number;
+  hotPerShift: number;
+  warmPerWeek5x2: number;
+};
+
+/** Капасити одного менеджера: 7 полезных часов в смене. Горячие — внутри потока августа, 1 на 9,8 тёплых. */
+export function calcManagerCapacity(augustHot: number): ManagerCapacity {
+  const warmPerShift = STAFFING.usefulHoursPerShift / hoursPerContact;
+  return {
+    minutesPerContact: hoursPerContact * 60,
+    warmPerShift,
+    hotPerShift: warmPerShift * (augustHot / STAFFING.baseContacts),
+    warmPerWeek5x2: warmPerShift * STAFFING.shiftsPerWeek5x2,
+  };
 }
 
 export type Staffing = {

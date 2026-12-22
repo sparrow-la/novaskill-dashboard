@@ -12,18 +12,25 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   padding-top: 10px;
   padding-bottom: 10px;
 }
 
 .logo {
+  flex-shrink: 0;
   font-weight: 800;
   font-size: 18px;
+  white-space: nowrap;
 }
 
 .logo b {
   color: var(--accent);
+}
+
+.nav {
+  flex-shrink: 1;
+  white-space: nowrap;
 }
 
 .nav a {
@@ -31,15 +38,56 @@
   text-decoration: none;
   font-size: 13px;
   font-weight: 600;
-  margin-left: 14px;
+  margin-left: 10px;
 }
 
 .nav a:hover {
   color: var(--text);
 }
 
-@media (max-width: 760px) {
+.actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.actions a {
+  white-space: nowrap;
+}
+
+@media (max-width: 980px) {
+  .inner {
+    flex-wrap: wrap;
+  }
+
   .nav {
     display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .inner {
+    flex-wrap: wrap;
+  }
+
+  .actions {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 420px) {
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .actions a {
+    width: 100%;
+    justify-content: center;
   }
 }
