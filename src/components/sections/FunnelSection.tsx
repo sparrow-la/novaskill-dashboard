@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { FUNNEL, PERIODS, type FunnelKind, type Period } from "@/data/novaskill";
 import { cx, fmt, fmtAuto } from "@/lib/format";
 import { Card } from "../ui/Card";
@@ -9,6 +9,42 @@ import { Segmented } from "../ui/Segmented";
 import styles from "./FunnelSection.module.css";
 
 const KINDS: FunnelKind[] = ["warm", "hot"];
+
+function FunnelBar({ value, label }: { value: number; label: string }) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const labelRef = useRef<HTMLSpanElement>(null);
+  const widthPct = Math.max(value, 12);
+  const [outside, setOutside] = useState(value < 20);
+
+  useLayoutEffect(() => {
+    const track = trackRef.current;
+    const text = labelRef.current;
+    if (!track || !text) return;
+
+    const check = () => {
+      const fillPx = (track.clientWidth * widthPct) / 100;
+      setOutside(text.offsetWidth + 24 > fillPx);
+    };
+
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(track);
+    return () => observer.disconnect();
+  }, [label, widthPct]);
+
+  return (
+    <div ref={trackRef} className={styles.track}>
+      <i className={styles.fill} style={{ width: `${widthPct}%` }} />
+      <span
+        ref={labelRef}
+        className={cx("num", styles.abs, outside && styles.absOutside)}
+        style={outside ? { left: `calc(${widthPct}% + 8px)` } : undefined}
+      >
+        {label}
+      </span>
+    </div>
+  );
+}
 
 function funnelLead(kind: FunnelKind, period: Period) {
   const funnel = FUNNEL[kind];
@@ -72,11 +108,7 @@ export function FunnelSection({ period }: { period: Period }) {
           {steps.map((s) => (
             <div key={s.name} className={styles.step}>
               <div className={styles.name}>{s.name}</div>
-              <div className={styles.track}>
-                <i className={styles.fill} style={{ width: `${Math.max(s.value, 12)}%` }}>
-                  <span className="num">{fmtAuto(s.absolute)}</span>
-                </i>
-              </div>
+              <FunnelBar value={s.value} label={fmtAuto(s.absolute)} />
               <div className={`${styles.conv} num`}>
                 {fmt(s.stepConversion ?? 100)}%
               </div>

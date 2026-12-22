@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CONTRACTOR, LAUNCH, STAFFING, type Period } from "@/data/novaskill";
+import { LAUNCH, STAFFING, type Period } from "@/data/novaskill";
 import { BALANCE_FROM, calcLoad, type LoadStatus } from "@/lib/calc";
 import { cx, fmt } from "@/lib/format";
 import { Card } from "../ui/Card";
@@ -44,7 +44,6 @@ export function LoadSection({ period }: { period: Period }) {
   }, [period.id, period.warm]);
 
   const load = calcLoad(week.avgDaily, managers);
-  const regularLoad = calcLoad(regularDay, CONTRACTOR.perShift);
   const managersValue = Math.min(Math.max(managers, MANAGERS_MIN), MANAGERS_MAX);
   const status = STATUS[load.status];
 
@@ -52,7 +51,7 @@ export function LoadSection({ period }: { period: Period }) {
     <Section
       id="load"
       eyebrow="06 · Загрузка команды"
-      title="Сколько менеджеров нужно в смене?"
+      title="Расчёт нагрузки"
       lead={`Сценарий недели — допущение модели: 5 обычных дней и 2 дня запуска с пиком. Ползунок задаёт базу обычного дня, запуск и пик растут множителями августа ${LAUNCH.avgContacts} / ${STAFFING.baseContacts} и ${LAUNCH.peakContacts} / ${STAFFING.baseContacts}.`}
     >
       <Grid cols={2} wideFirst>
@@ -115,15 +114,10 @@ export function LoadSection({ period }: { period: Period }) {
           </div>
 
           <div className={styles.statusHead}>
-            <div className={styles.label}>Загрузка в средний день недели с запусками</div>
             <span className={cx(styles.status, styles[load.status])}>
               {status.label} · {fmt(load.utilization * 100)}% (уровень нагрузки)
             </span>
           </div>
-          <p className={styles.note}>
-            Это недельный сценарий с запусками. Обычный день при средней смене подрядчика{" "}
-            {fmt(CONTRACTOR.perShift, 1)} даёт {fmt(regularLoad.utilization * 100)}% — другая величина, без запусков.
-          </p>
 
           <div className={styles.gauge}>
             <div
@@ -141,7 +135,7 @@ export function LoadSection({ period }: { period: Period }) {
           <div className={styles.stats}>
             <div>
               <div className={`${styles.statValue} ${styles.slot} num`}>{fmt(load.hoursPerManager, 1)} ч</div>
-              <div className={styles.note}>полезной работы из {STAFFING.usefulHoursPerShift} ч</div>
+              <div className={styles.note}>активных часов за смену</div>
             </div>
             <div>
               <div className={`${styles.statValue} ${styles.slot} num`}>{fmt(load.contactsPerManager)}</div>
