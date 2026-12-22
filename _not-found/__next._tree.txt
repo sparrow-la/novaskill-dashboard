@@ -1,4 +1,4 @@
-:HL["/novaskill-dashboard/_next/static/chunks/1823x7gc1isse.css","style"]
+:HL["/novaskill-dashboard/_next/static/chunks/0q5saxqwey0eg.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"QQsc9ZYpPifVuUTUvsNBb","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"Fvamn7sD0Qp6FKlGjSnne","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
